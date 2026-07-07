@@ -1,0 +1,89 @@
+# generated: 2026-07-06T20:30:00
+# last_updated: 2026-07-07T15:35:00
+# project: bmad-agent
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: _bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog → in-progress: Automatically when first story is created (via create-story)
+#   - in-progress → done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; sprint-status surfaces open ones
+
+generated: "2026-07-06T20:30:00"
+last_updated: "2026-07-07T15:35:00"
+project: bmad-agent
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+
+development_status:
+  # Epic 0: 项目基线初始化
+  epic-0: done
+  0-1-init-agent-service-toolkit-baseline: done
+  epic-0-retrospective: optional
+
+  # Epic 1: 多模态会话初始化
+  epic-1: in-progress
+  1-1-image-upload-and-session-creation: review
+  1-2-session-resumption: backlog
+  1-3-memory-and-pg-mode-switching: backlog
+  epic-1-retrospective: optional
+
+  # Epic 2: 意图路由与结构化字段抽取
+  epic-2: backlog
+  2-1-yaml-rule-hot-reload: backlog
+  2-2-rule-match-and-template-extraction: backlog
+  2-3-llm-provider-factory-and-fallback-classification: backlog
+  2-4-ocr-mcp-integration-and-llm-vision-fallback: backlog
+  2-5-result-normalizer-multi-entry-unification: backlog
+  2-6-natural-language-summary-and-result-card: backlog
+  2-7-unified-error-messaging: backlog
+  epic-2-retrospective: optional
+
+  # Epic 3: 多轮澄清与字段确认
+  epic-3: backlog
+  3-1-clarification-question-display: backlog
+  3-2-user-reply-and-resume-loop: backlog
+  3-3-pending-field-correction: backlog
+  3-4-re-upload-image: backlog
+  3-5-conversation-context-retention: backlog
+  epic-3-retrospective: optional
+
+  # Epic 4: 内部系统 HTTP API
+  epic-4: backlog
+  4-1-internal-api-image-upload-and-sync-processing: backlog
+  4-2-http-api-errors-and-observability: backlog
+  epic-4-retrospective: optional
+
+action_items: []

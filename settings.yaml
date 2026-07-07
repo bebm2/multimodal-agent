@@ -1,0 +1,26 @@
+# bmad-agent MVP 配置文件
+# 优先级：环境变量 > 本文件 > 代码默认值
+# 命名约定：YAML 使用 kebab-case，环境变量使用大写下划线。
+# Pydantic 通过 AliasChoices 同时接受两种写法。
+
+# 运行模式
+mode: "dev"
+
+# 会话存储模式：memory 或 postgres
+session-mode: "memory"
+
+# LLM Provider 标识，由 core/llm.py 工厂解析
+llm-provider: "fake"
+
+# OCR MCP Server URL（MVP 默认为 hehe ocr MCP）
+# 端口须与 PORT（默认 8080）区分，OCR MCP 默认占用 9000。
+ocr-mcp-url: "http://localhost:9000/sse"
+
+# YAML 规则目录
+rules-dir: "rules"
+
+# 图片二进制本地存储根目录
+image-storage-root: "images"
+
+# 基线启动：使用 fake model，无需真实 API key
+use-fake-model: true

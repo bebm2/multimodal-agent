@@ -1,0 +1,37 @@
+---
+lens: rubric-walker
+verdict: pass-with-issues
+top_findings: 4
+---
+
+# Review — rubric walker
+
+## Checklist walk
+
+- **Fixes the real divergence points for the level below and misses none**: pass — 16 ADs cover RuleEngine vs LangGraph routing, MCP vs ad-hoc client, image vs metadata storage, single message table, unified JSON Schema, hot-reload, repository abstraction, normalizer funnel, Session Historian ownership, discriminated-union content, RequestContext propagation, interrupt/Command loop, normalizer dual-entry, Session Historian ↔ interrupt sequencing, explicit cross-layer RequestContext. Missing only operations/observability-level divergences (see Silent dimensions).
+- **Every AD's Rule is enforceable and actually prevents its stated divergence**: partial — most Rules are concrete (filesystem path templates, repository interfaces, JSON schemas), but AD-2 carve-out ("Agent 可直接调用 LLM 原生 vision 能力作为内部回退") plus AD-1's rule-edge ("规则未命中或置信度低于阈值") leaves the "confidence threshold" implementation as a per-developer choice; AD-8 "模式切换时旧会话不迁移、直接清理" is enforceable but no Rule prevents silent data loss in production. AD-12 + AD-16 overlap — AD-16 supersedes AD-12 (same Rule text tightened) — so AD-12 is now duplicated rather than enforced.
+- **Nothing under Deferred could let two units diverge**: partial — Deferred #5 explicitly says local-memory mode is single-process only (good), but Deferred #1 (pgvector use) and Deferred #4 (image scaling/compression) both admit design choices later. Deferred #7 ("性能与超时预算" left to Story) leaves OCR/LLM/MCP timeout values as a divergence point if two Stories land in parallel; minor but flag.
+- **Named tech is verified-current**: partial — every Stack row except Python, Pydantic, PostgreSQL, pgvector, uv is marked "[VERIFY AT SETUP]" with version ownership transferred to agent-service-toolkit (no version binding for LangGraph/FastAPI/Streamlit/SQLAlchemy/MCP SDK). The Stack 验证清单 table correctly defers to Epic 1 Story 1, but as the spine ships final, no version is actually pinned.
+- **Ratifies rather than contradicts a brownfield codebase**: pass — only one inherited parent AD exists in scope (fact "基于 agent-service-toolkit 深度二次开发"); no parent `ARCHITECTURE-SPINE.md` was attached to this workspace, so a byte-level contradiction check against the parent spine wasn't possible. The Convention on naming/logging/timestamps and the stack inheritance (FastAPI/Streamlit/Pydantic) ratify rather than re-invent.
+- **Spec coverage (PRD/brief drives it — covers capabilities)**: pass — every FR-1..FR-19 and SM-1..SM-5 is bound by at least one AD; "图片上传" (AD-4/AD-12), "YAML 规则热重载" (AD-7), "MCP 接入 + vision 回退" (AD-2/AD-14), "多轮澄清" (AD-13/AD-15), "会话存储模式切换" (AD-8), "结构化 JSON Schema" (AD-6), "HTTP API" (AD-4/AD-10/AD-12). FR-1 size/cap-group (10MB / format whitelist) is deferred to the conversation layer, not named in the spine — acceptable because it is an API contract, not an invariant.
+- **No new AD weakens or contradicts inherited ones**: partial — no explicit parent AD list ("Inherited Invariants" section) is included. The spine's `companions: []` and `.memlog.md` decision "采用方案 A：基于 agent-service-toolkit 代码深度二次开发" treat the toolkit as a stack start, not a parent spine. Without a published parent AD set, "weaken/contradict" is N/A by absence, but this is also a gap.
+- **Every dimension the altitude owns is decided, deferred, or an open question**: partial — domain dimensions (paradigm, layers, schema, storage split, orchestration boundary, rules, MCP, normalization, session ownership, context propagation, JSON output contract, clarification loop) are decided; local-memory mode, pgvector use, image compression, performance budgets, Stack version locks, and SM numeric calibration are properly deferred or open. Operational envelope (deployment, infra/provider strategy, operations) is silent — see Silent dimensions.
+
+## Silent dimensions
+
+The spine is feature-altitude and domain-focused, so the operational/environmental envelope items the reviewer's checklist singles out are not owned by this altitude but are also not explicitly out-of-scope. Notable gaps:
+
+1. **Deployment & environments** — no environment topology (dev/staging/prod), containerization posture, configuration per environment, secret management, or a `Dockerfile`/`compose` contract. `image_storage_root` is parameterized via config but no rule pins the container path vs host mount.
+2. **Infra/provider strategy** — only LLM provider is named "configurable via factory"; OCR MCP server network location and auth are deferred (OQ-1, OQ-2), but provider resilience (multiple LLM fallbacks, circuit breaker) is missing. No mention of which model features are required (vision support, JSON tool-calling, structured outputs).
+3. **Operations** — no observability beyond `RequestContext.trace_id` mention. No structured logging contract (only "structlog 或标准 logging"), no metrics, no health/readiness endpoints, no trace export. SM-4 P95 latency is an NFR but no AD ties latency budget to a concrete envelope (timeouts, retries, queue size).
+4. **Backup / disaster recovery for `image_storage_root`** — AD-4 declares the filesystem "唯一可信来源" but does not specify backup, replication, retention, or recovery. A disk failure erases all images irrecoverably and silently (the DB row remains but the file is gone).
+5. **MCP server operational model** — AD-2 says MCP is the external-capability protocol; nothing binds how many concurrent MCP connections, lifecycle (`MCPClient` connection pooling, reconnection, per-request vs persistent), or failure handling. OQ-1 defers netloc/auth but operation contracts (timeouts, retries, idempotency of OCR calls) are silent.
+6. **Multi-worker scaling of InMemory mode** — AD-8 defers via Deferred #5 but no AD prevents a developer from accidentally deploying local-memory mode behind a multi-worker uvicorn (or k8s with HPA > 1). At scale-down or restart, the cluster will silently drop sessions. This is the divergence point two units could hit.
+7. **Security / data-residency** — the brief explicitly excludes enterprise-grade security from MVP (PRD §5), so this is not a contradiction; but the spine makes no security call at all (no auth on `/multimodal/*`, no PII handling for images, no tenant isolation, no transport-encryption note). At feature altitude a single AD ruling out auth (or scoping it to the inherited toolkit auth) would close the dimension.
+8. **Logging / audit envelope** — RequestContext carries `trace_id` and the Convention mentions structlog/contextvars; but nothing decides log retention, log redaction for image-derived text (OCR may contain PII), or audit trail for confirmed/pending_confirmation transitions.
+
+## Notes & referral
+
+- AD-12 and AD-16 are duplicates of the same Rule (cross-layer context propagation); the update memlog ("AD-16 收紧") supersedes but did not retire AD-12. Recommend either keeping AD-12 as the conceptual carrier and moving its Rule content into AD-16, or explicitly marking AD-12 retired.
+- Deferred #5 + AD-8 leave a real production footgun: an operator who flips `SESSION_MODE=memory` in prod loses all sessions on restart. Suggest AD-level guard (REFUSE if multi-worker detected) or at minimum a startup log warning rule.
+- Lint-scope references in `references/reviewer-gate.md` call for `lint_spine.py` to settle mechanical misses first; without that pass in evidence, items like the [VERIFY AT SETUP] markers could be flagged as `version == UNKNOWN`.

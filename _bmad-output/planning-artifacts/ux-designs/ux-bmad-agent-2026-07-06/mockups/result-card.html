@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>bmad-agent — Result Card Mock</title>
+  <style>
+    :root {
+      --bg: #f9f9f9;
+      --surface: #ffffff;
+      --text: #1f1f1f;
+      --muted: #666666;
+      --border: #e4e4e4;
+      --success: #28a745;
+      --warning: #f0ad4e;
+      --info: #17a2b8;
+      --accent: #ff4b4b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .banner {
+      background: #e8f4fd;
+      border: 1px solid #b8dff7;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      color: #0c5460;
+      font-size: 14px;
+    }
+    .message {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .avatar.user { background: #2d2d2d; }
+    .avatar.bot { background: var(--accent); }
+    .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      flex: 1;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .thumb {
+      max-width: 220px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .summary { line-height: 1.55; }
+    .expander {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .expander-toggle {
+      width: 100%;
+      text-align: left;
+      background: #fafafa;
+      border: none;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+    .expander-body {
+      padding: 14px;
+      background: var(--surface);
+    }
+    .field {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .field:last-child { border-bottom: none; }
+    .field-name { font-size: 13px; color: var(--muted); }
+    .field-value { font-size: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .tag.confirmed { background: #e6f4ea; color: var(--success); }
+    .tag.pending { background: #fff3cd; color: #856404; }
+    .confidence {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 8px;
+    }
+    .pending-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .pending-row input {
+      flex: 1;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .input-bar {
+      position: sticky;
+      bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 10px 16px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-top: 24px;
+    }
+    .input-bar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14px;
+    }
+    .upload-icon {
+      color: var(--muted);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="banner" role="status">
+      当前为本地验证模式，刷新页面或重启服务后会话将丢失。
+    </div>
+
+    <!-- User image message -->
+    <div class="message">
+      <div class="avatar user">林</div>
+      <div class="bubble">
+        <div>提取这张发票的报销信息。</div>
+        <img class="thumb" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='140'%3E%3Crect width='220' height='140' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23999' font-family='sans-serif' font-size='14'%3E发票缩略图%3C/text%3E%3C/svg%3E" alt="发票缩略图">
+      </div>
+    </div>
+
+    <!-- Assistant result card -->
+    <div class="message">
+      <div class="avatar bot">AI</div>
+      <div class="bubble">
+        <div class="summary">
+          已识别为发票，共提取 6 个字段，其中 1 个字段需要确认。
+        </div>
+
+        <div class="expander">
+          <button class="expander-toggle" aria-expanded="true">
+            <span>查看结构化结果</span>
+            <span>▲</span>
+          </button>
+          <div class="expander-body">
+            <div class="field">
+              <div class="field-name">发票号码</div>
+              <div class="field-value">044001900211<span class="confidence">confidence: 0.96</span></div>
+              <div class="tag confirmed">已确认</div>
+            </div>
+            <div class="field">
+              <div class="field-name">开票日期</div>
+              <div class="field-value">2026-06-28<span class="confidence">confidence: 0.94</span></div>
+              <div class="tag confirmed">已确认</div>
+            </div>
+            <div class="field">
+              <div class="field-name">金额</div>
+              <div class="field-value">
+                <span class="confidence">置信度低 · confidence: 0.12</span>
+                <div class="pending-row">
+                  <input type="text" placeholder="请输入金额，例如 1280.00" aria-label="金额，待确认">
+                  <button class="btn btn-primary">确认</button>
+                  <button class="btn btn-ghost">重新上传</button>
+                </div>
+                <div class="hint">金额字段未能识别，请补充或重传更清晰的图片。</div>
+              </div>
+              <div class="tag pending">待确认</div>
+            </div>
+            <div class="field">
+              <div class="field-name">销售方</div>
+              <div class="field-value">北京示例科技有限公司<span class="confidence">confidence: 0.88</span></div>
+              <div class="tag confirmed">已确认</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-bar">
+      <span class="upload-icon" aria-label="上传图片" title="上传图片">📎</span>
+      <input type="text" placeholder="输入文字指令，按 Enter 发送…" />
+    </div>
+  </div>
+</body>
+</html>
